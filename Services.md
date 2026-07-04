@@ -7,6 +7,7 @@ Generated wiki service index.
 - airflow — Apache Airflow (DAG orchestrator) (agents, container)
 - backend — Backend API (FastAPI) (apps, container)
 - backup — Backup / restore (Postgres + volumes -> S3) (infra, container)
+- blender-mcp — Blender MCP (media, virtual)
 - celery — Celery + Flower (async jobs) (agents, container)
 - chatterbox — Chatterbox (voice-cloning TTS, GPU) (media, container)
 - cloud-providers — Cloud LLM providers (OpenAI, Anthropic, OpenRouter) (llm, virtual)
