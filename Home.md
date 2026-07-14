@@ -1,40 +1,42 @@
-# Atlas Documentation
+# 1. Overview
 
-Generated from the MkDocs source model. Do not hand-edit the live wiki; run `uv run --project bootstrapper python scripts/export-docs-wiki.py --check` to verify drift.
+<div class="md-content--atlas-wide"></div>
+
+<div class="atlas-home">
+  <section class="atlas-home__hero">
+    <div class="atlas-home__copy">
+      <p class="atlas-kicker">Source-configurable local AI, data, and engineering stack</p>
+      <p>Atlas is a self-hosted engineering platform for generative AI, RAG, creative AI, ML engineering, and data engineering workloads. Docker Compose fragments, service manifests, SOURCE values, tracks, and Kong routes combine into one configurable local platform.</p>
+      <div class="atlas-home__actions">
+        <a href="quick-start/">Quick Start</a>
+        <a href="services/">Service Catalog</a>
+        <a href="architecture/">Architecture</a>
+      </div>
+    </div>
+    <figure class="atlas-home__media">
+      <img src="assets/atlas-poster-blue.png" alt="Atlas platform poster">
+    </figure>
+  </section>
+</div>
 
 ## 1. Start Here
 
-- [Overview](Overview)
-- [Quick Start](Quick-Start)
-- [Core Concepts](Core-Concepts)
-- [Tracks](Tracks)
-- [Services](Services)
-- [Architecture](Architecture)
-- [Configuration](Configuration)
-- [Operations](Operations)
-- [Development](Development)
-- [Reference](Reference)
+- [Quick Start](2.1-Launch-Atlas.md)
+- [Core Concepts](3-Core-Concepts.md)
+- [Service Catalog](5.1-Service-Catalog.md)
+- [Architecture](6.1-Platform-Architecture.md)
+- [Reference](10.1-Reference-Index.md)
 
-## 2. What Atlas Covers
+## 2. Documentation Scope
 
-- Service families: `59`
-- Tracks: `7`
-- SOURCE-configurable surfaces: `62`
-- Primary entrypoint: Kong and the Atlas root dashboard
-- Runtime model: Docker Compose fragments generated from manifests, topology, tracks, and SOURCE selections
+This site indexes 59 service families, 7 tracks, and 53 SOURCE-configurable surfaces from repository-owned source files.
 
-## 3. Public Site
+## 3. Documentation Organization
 
-The full documentation site is published at [https://thekaveh.github.io/atlas/](https://thekaveh.github.io/atlas/).
+The public hierarchy covers platform concepts, every service family, architecture, configuration, operations, development, and generated references. Each surface carries the same page set and the diagram assets required to read it independently.
 
-## 4. Editing Rule
+## 4. Setup Surface
 
-Update the repository source files, then regenerate this wiki export. The live GitHub Wiki should be treated as a published mirror, not as the source of truth.
-
-## 5. Local Verification
-
-```bash
-uv run --project bootstrapper python scripts/generate-docs-site.py --check
-uv run --project bootstrapper python scripts/export-docs-wiki.py --check
-uv run --project bootstrapper python scripts/check-docs-site.py
-```
+<div class="atlas-screenshot">
+  <img src="screenshots/wizard-running.png" alt="Atlas setup wizard running the launch phase">
+</div>
