@@ -8,9 +8,9 @@
       <p class="atlas-kicker">Source-configurable local AI, data, and engineering stack</p>
       <p>Atlas is a self-hosted engineering platform for generative AI, RAG, creative AI, ML engineering, and data engineering workloads. Docker Compose fragments, service manifests, SOURCE values, tracks, and Kong routes combine into one configurable local platform.</p>
       <div class="atlas-home__actions">
-        <a href="quick-start/">Quick Start</a>
-        <a href="services/">Service Catalog</a>
-        <a href="architecture/">Architecture</a>
+        <a href="2.1-Launch-Atlas.md">Quick Start</a>
+        <a href="5.1-Service-Catalog.md">Service Catalog</a>
+        <a href="6.1-Platform-Architecture.md">Architecture</a>
       </div>
     </div>
     <figure class="atlas-home__media">
