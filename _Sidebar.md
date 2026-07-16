@@ -69,6 +69,14 @@
     - [5.2.57. vllm-metal](5.2.57-vllm-metal)
     - [5.2.58. weaviate](5.2.58-weaviate)
     - [5.2.59. zeppelin](5.2.59-zeppelin)
+  - **5.3. Provider And Extension Guides**
+    - [5.3.1. Docling Localhost Provider](5.3.1-Docling-Localhost-Provider)
+    - [5.3.2. Parakeet Provider Overview](5.3.2-Parakeet-Provider-Overview)
+    - [5.3.3. Parakeet MLX Provider](5.3.3-Parakeet-MLX-Provider)
+    - [5.3.4. Parakeet whisper.cpp Provider](5.3.4-Parakeet-whisper-cpp-Provider)
+    - [5.3.5. TTS Provider Overview](5.3.5-TTS-Provider-Overview)
+    - [5.3.6. TTS Localhost Provider](5.3.6-TTS-Localhost-Provider)
+    - [5.3.7. User Supabase Migrations](5.3.7-User-Supabase-Migrations)
 - **6. Architecture**
   - [6.1. Platform Architecture](6.1-Platform-Architecture)
   - [6.2. Platform Overview](6.2-Platform-Overview)
@@ -102,6 +110,7 @@
   - [9.4. Diagram Catalog](9.4-Diagram-Catalog)
   - [9.5. Changelog](9.5-Changelog)
   - [9.6. Roadmap](9.6-Roadmap)
+  - [9.7. Service Directory Layout](9.7-Service-Directory-Layout)
 - **10. Reference**
   - [10.1. Reference Index](10.1-Reference-Index)
   - [10.2. SOURCE Values](10.2-SOURCE-Values)
