@@ -6,12 +6,12 @@
   <section class="atlas-home__hero">
     <div class="atlas-home__copy">
       <p class="atlas-kicker">A self-hosted, pre-integrated gen-AI, ML, and data platform — one Docker Compose stack</p>
-      <p>Chat, RAG, agents, distributed compute, and a full data platform — every service wired together out of the box, and switchable between container, localhost, or off.</p>
+      <p>Chat, RAG, agents, distributed compute, and a full data platform — source-configurable services wired together out of the box and selectable among the deployment modes each supports.</p>
       <p>Atlas is a self-hosted engineering platform that bundles 30+ services — LLM inference and a gateway, vector and graph databases, workflow and DAG automation, distributed compute, object storage, notebooks, and observability — behind a Kong gateway and an adaptive FastAPI backend.</p>
       <div class="atlas-home__actions">
-        <a href="2.1-Launch-Atlas.md">Quick Start</a>
-        <a href="5.1-Service-Catalog.md">Service Catalog</a>
-        <a href="6.1-Platform-Architecture.md">Architecture</a>
+        <a href="2.1-Launch-Atlas">Quick Start</a>
+        <a href="5.1-Service-Catalog">Service Catalog</a>
+        <a href="6.1-Platform-Architecture">Architecture</a>
       </div>
     </div>
     <figure class="atlas-home__media">
@@ -30,42 +30,42 @@ Atlas organizes 59 service families into 7 tracks. Each track pre-selects a work
 <p class="atlas-card__title">Generative AI · RAG</p>
 <p class="atlas-card__body">Retrieval-augmented generation — vectors, graph, reranker, doc ingest, web search, workflow automation.</p>
 
-[View track services →](10.5-Tracks-Reference.md){: .atlas-card__link}
+[View track services →](10.5-Tracks-Reference)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Generative AI · Engineering</p>
 <p class="atlas-card__body">Agentic apps + workflows with voice, vision, and search.</p>
 
-[View track services →](10.5-Tracks-Reference.md){: .atlas-card__link}
+[View track services →](10.5-Tracks-Reference)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Generative AI · Creative</p>
 <p class="atlas-card__body">Multimodal generation — image, voice, vision, doc.</p>
 
-[View track services →](10.5-Tracks-Reference.md){: .atlas-card__link}
+[View track services →](10.5-Tracks-Reference)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">ML Engineering</p>
 <p class="atlas-card__body">Distributed training/inference + notebooks + experiment storage.</p>
 
-[View track services →](10.5-Tracks-Reference.md){: .atlas-card__link}
+[View track services →](10.5-Tracks-Reference)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Data Engineering</p>
 <p class="atlas-card__body">Batch + lakehouse + graph + vector with orchestration.</p>
 
-[View track services →](10.5-Tracks-Reference.md){: .atlas-card__link}
+[View track services →](10.5-Tracks-Reference)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Trading / Financial Research</p>
 <p class="atlas-card__body">Read-only financial research and paper portfolios in notebooks; no live trading.</p>
 
-[View track services →](10.5-Tracks-Reference.md){: .atlas-card__link}
+[View track services →](10.5-Tracks-Reference)
 </div>
 
 </div>
@@ -80,7 +80,7 @@ Atlas organizes 59 service families into 7 tracks. Each track pre-selects a work
 ./start.sh --llm-provider-source ollama-container-gpu
 ```
 
-Interactive wizard by default; CLI flags skip prompts for the values you set. Full flow, flags, and troubleshooting: [Quick Start](2.1-Launch-Atlas.md){: .atlas-home__quickstart-link}.
+Interactive wizard by default; CLI flags skip prompts for the values you set. Full flow, flags, and troubleshooting: [Quick Start](2.1-Launch-Atlas).
 </div>
 
 ## 3. Platform Topology
@@ -93,7 +93,7 @@ Interactive wizard by default; CLI flags skip prompts for the values you set. Fu
 
 </div>
 
-Per-flow diagrams (data/RAG, LLM provider routing, observability, security boundary, bootstrapper lifecycle): [Architecture](6.1-Platform-Architecture.md).
+Per-flow diagrams (data/RAG, LLM provider routing, observability, security boundary, bootstrapper lifecycle): [Architecture](6.1-Platform-Architecture).
 
 ## 4. Documentation Map
 
@@ -103,35 +103,35 @@ Per-flow diagrams (data/RAG, LLM provider routing, observability, security bound
 <p class="atlas-card__title">Quick Start</p>
 <p class="atlas-card__body">Run the wizard, pick a track, launch the stack.</p>
 
-[Start here →](2.1-Launch-Atlas.md){: .atlas-card__link}
+[Start here →](2.1-Launch-Atlas)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Core Concepts</p>
 <p class="atlas-card__body">SOURCE values, tracks, adaptive services, Kong routing.</p>
 
-[Read concepts →](3-Core-Concepts.md){: .atlas-card__link}
+[Read concepts →](3-Core-Concepts)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Service Catalog</p>
 <p class="atlas-card__body">Every service family, its SOURCE variants, and dependencies.</p>
 
-[Browse services →](5.1-Service-Catalog.md){: .atlas-card__link}
+[Browse services →](5.1-Service-Catalog)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Architecture</p>
 <p class="atlas-card__body">Platform, data-flow, and lifecycle diagrams.</p>
 
-[View architecture →](6.1-Platform-Architecture.md){: .atlas-card__link}
+[View architecture →](6.1-Platform-Architecture)
 </div>
 
 <div class="atlas-card" markdown="1">
 <p class="atlas-card__title">Reference</p>
 <p class="atlas-card__body">Env vars, ports, manifest fields, and the 53 SOURCE-configurable service surfaces.</p>
 
-[Open reference →](10.1-Reference-Index.md){: .atlas-card__link}
+[Open reference →](10.1-Reference-Index)
 </div>
 
 </div>
