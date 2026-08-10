@@ -117,6 +117,5 @@
   - [10.2. SOURCE Values](10.2-SOURCE-Values)
   - [10.3. Environment Variables](10.3-Environment-Variables)
   - [10.4. Ports And Routes Reference](10.4-Ports-And-Routes-Reference)
-  - [10.5. Tracks Reference](10.5-Tracks-Reference)
-  - [10.6. Service Dependencies](10.6-Service-Dependencies)
-  - [10.7. Manifest Fields](10.7-Manifest-Fields)
+  - [10.5. Service Dependencies](10.5-Service-Dependencies)
+  - [10.6. Manifest Fields](10.6-Manifest-Fields)
