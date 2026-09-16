@@ -112,6 +112,7 @@
   - [9.5. Changelog](9.5-Changelog)
   - [9.6. Roadmap](9.6-Roadmap)
   - [9.7. Service Directory Layout](9.7-Service-Directory-Layout)
+  - [9.8. Security Policy](9.8-Security-Policy)
 - **10. Reference**
   - [10.1. Reference Index](10.1-Reference-Index)
   - [10.2. SOURCE Values](10.2-SOURCE-Values)
