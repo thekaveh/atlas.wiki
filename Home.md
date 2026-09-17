@@ -13,7 +13,7 @@
       <div class="atlas-home__actions">
         <a href="2.1-Launch-Atlas">Quick Start</a>
         <a href="5.1-Service-Catalog">Service Catalog</a>
-        <a href="6.1-Platform-Architecture">Architecture</a>
+        <a href="8.1-Platform-Architecture">Architecture</a>
       </div>
     </div>
     <figure class="atlas-home__media">
@@ -102,7 +102,7 @@ Interactive wizard by default; CLI flags skip prompts for the values you set. Fu
 
 </div>
 
-Per-flow diagrams (data/RAG, LLM provider routing, observability, security boundary, bootstrapper lifecycle): [Architecture](6.1-Platform-Architecture).
+Per-flow diagrams (data/RAG, LLM provider routing, observability, security boundary, bootstrapper lifecycle): [Architecture](8.1-Platform-Architecture).
 
 ## 4. Documentation Map
 
@@ -133,7 +133,7 @@ Per-flow diagrams (data/RAG, LLM provider routing, observability, security bound
 <p class="atlas-card__title">Architecture</p>
 <p class="atlas-card__body">Platform, data-flow, and lifecycle diagrams.</p>
 
-[View architecture →](6.1-Platform-Architecture)
+[View architecture →](8.1-Platform-Architecture)
 </div>
 
 <div class="atlas-card" markdown="1">
