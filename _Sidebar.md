@@ -83,6 +83,7 @@
   - [6.1. Configuration Overview](6.1-Configuration-Overview)
   - [6.2. SOURCE Configuration](6.2-SOURCE-Configuration)
   - [6.3. Ports And Routes](6.3-Ports-And-Routes)
+  - [6.4. Access And Credentials](6.4-Access-And-Credentials)
 - **7. Operations**
   - [7.1. Operations Overview](7.1-Operations-Overview)
   - [7.2. Troubleshooting](7.2-Troubleshooting)
