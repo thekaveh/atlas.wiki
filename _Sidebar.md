@@ -115,6 +115,7 @@
   - [9.6. Roadmap](9.6-Roadmap)
   - [9.7. Service Directory Layout](9.7-Service-Directory-Layout)
   - [9.8. Security Policy](9.8-Security-Policy)
+  - [9.9. Contributing](9.9-Contributing)
 - **10. Reference**
   - [10.1. Reference Index](10.1-Reference-Index)
   - [10.2. SOURCE Values](10.2-SOURCE-Values)
@@ -122,3 +123,4 @@
   - [10.4. Ports And Routes Reference](10.4-Ports-And-Routes-Reference)
   - [10.5. Service Dependencies](10.5-Service-Dependencies)
   - [10.6. Manifest Fields](10.6-Manifest-Fields)
+  - [10.7. Supply-Chain License Inventory](10.7-Supply-Chain-License-Inventory)
