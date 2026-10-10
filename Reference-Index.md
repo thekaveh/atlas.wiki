@@ -1,0 +1,27 @@
+# 10.1. Reference
+
+## 1. Generated References
+
+- [SOURCE values](Source-Values)
+- [Environment variables](Environment-Variables)
+- [Ports and routes](Reference-Ports)
+- [Tracks](Tracks)
+- [Service dependencies](Service-Dependencies)
+- [Manifest fields](Manifest-Fields)
+- [Supply-chain license inventory](License-Inventory)
+
+## 2. Hand-written References
+
+- [Consumer manifest](Consumer-Manifest)
+
+## 3. Category Summary
+
+| Category | Count | Services |
+| --- | --- | --- |
+| agents | 8 | airflow, celery, hermes, lightrag, mcp-servers, n8n, openclaw, trueforge |
+| aggregate | 3 | doc-processor, multi2vec-clip, stt-provider |
+| apps | 10 | backend, jenkins, jupyterhub, label-studio, llm-graph-builder, local-deep-researcher, mlflow, open-webui, verba, zeppelin |
+| data | 10 | iceberg-rest, minio, neo4j, redis, redpanda, spark, supabase, supavisor, trino, weaviate |
+| infra | 11 | backup, cloudflared, globals, grafana, kong, langfuse, loki, otel-collector, prometheus, ray, tempo |
+| llm | 5 | cloud-providers, litellm, ollama, tei-reranker, vllm-metal |
+| media | 14 | asset-baker, asset-worker, blender-mcp, chatterbox, comfyui, crawl4ai, docling, docling-lightrag-adapter, fal, parakeet, searxng, speaches, tika, tts-provider |
