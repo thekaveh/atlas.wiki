@@ -9,7 +9,7 @@ Related operator pages:
 - [SOURCE Configuration](Source-Configuration): the deployment mode of each service.
 - [Ports and Routes](Ports-Routes): the port block and the Kong hostnames.
 - [Access and Credentials](Access-Credentials): login details and secrets.
-- [Expected Startup Warnings](Startup-Warnings): log lines you can ignore.
+- [Expected Startup Warnings](Startup-Warnings): expected log lines and conditions that need operator action.
 - [Reusing Atlas](Reusing-Atlas) and [Submodule Usage](Submodule-Usage): Atlas inside a parent project.
 - [Troubleshooting](Troubleshooting): recovery steps for failed starts.
 

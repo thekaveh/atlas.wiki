@@ -45,7 +45,7 @@ This page indexes the Atlas documentation. Start from the path that matches your
 - [Reusing Atlas as Infrastructure](Reusing-Atlas) — decision guide for using Atlas as another project's infrastructure: which method, readiness, wiring and customization
 - [Using as a Submodule](Submodule-Usage) — deep-dive for the Git-submodule reuse method
 - [Releasing & version tags](Releasing) — semver tag convention for pinning a vendored Atlas
-- [Expected Startup Warnings](Startup-Warnings) — known-benign log lines on `./start.sh`
+- [Expected Startup Warnings](Startup-Warnings) — expected log lines and conditions that need operator action
 
 ### 1.6. Development and contribution
 - [Contributing guide](Contributing) — first contribution: setup, one safe Backend and bootstrapper test, the Docker and live-test boundary, the `develop` pull-request target, and the four required checks
