@@ -165,7 +165,7 @@ Note: backend, open-webui, n8n, jupyterhub, local-deep-researcher, hermes and we
 
 ### 6.5. Future — Candidate new services
 
-- **OpenLIT** (details) — *Headline:* OpenTelemetry-native observability for LLM + vector calls with first-class Ollama instrumentation. *Wires into:* backend, hermes, jupyterhub, weaviate, litellm.
+- **OpenLIT** ([details](Candidate-Decisions#candidate-openlit)) — *Headline:* OpenTelemetry-native observability for LLM + vector calls with first-class Ollama instrumentation. *Wires into:* backend, hermes, jupyterhub, weaviate, litellm.
 
 ### 6.6. Future — Unused features in this service
 

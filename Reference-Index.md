@@ -9,6 +9,7 @@
 - [Service dependencies](Service-Dependencies)
 - [Manifest fields](Manifest-Fields)
 - [Supply-chain license inventory](License-Inventory)
+- [Candidate decisions](Candidate-Decisions)
 
 ## 2. Hand-written References
 

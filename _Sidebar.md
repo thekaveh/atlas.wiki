@@ -125,3 +125,4 @@
   - [10.6. Manifest Fields](Manifest-Fields)
   - [10.7. Supply-Chain License Inventory](License-Inventory)
   - [10.8. Consumer Manifest Reference](Consumer-Manifest)
+  - [10.9. Candidate Decisions](Candidate-Decisions)

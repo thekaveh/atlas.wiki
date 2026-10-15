@@ -84,8 +84,8 @@ _No upstream calls._
 
 ### 5.5. Future — Candidate new services
 
-- **Perplexica** (details) — *Headline:* self-hosted Perplexity-style AI answering engine that consumes SearXNG + an OpenAI-compatible LLM (LiteLLM). *Wires into:* searxng, litellm, ollama, kong.
-- **Browserless** (details) — *Headline:* headless-Chrome service that renders the JS-heavy URLs SearXNG returns so doc-processor/weaviate get the actual page text. *Wires into:* n8n, doc-processor, backend.
+- **Perplexica** ([details](Candidate-Decisions#candidate-perplexica)) — *Headline:* self-hosted Perplexity-style AI answering engine that consumes SearXNG + an OpenAI-compatible LLM (LiteLLM). *Wires into:* searxng, litellm, ollama, kong.
+- **Browserless** ([details](Candidate-Decisions#candidate-browserless)) — *Headline:* headless-Chrome service that renders the JS-heavy URLs SearXNG returns so doc-processor/weaviate get the actual page text. *Wires into:* n8n, doc-processor, backend.
 
 ### 5.6. Future — Unused features in this service
 
