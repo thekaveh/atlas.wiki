@@ -1,21 +1,22 @@
 # 5.2.44. Redis
 
-Shared cache, queue and pub/sub broker. Redis is the most cross-cutting service in the stack: one instance serves every consumer in §12.2. It has one container, one source variant (`container`), no GPU path and no init container.
+Shared cache, queue and pub/sub broker. One Redis instance serves every consumer in §12.2, with an optional monitoring sidecar.
+It has one source variant (`container`), no GPU path and no init container.
 
 Consumers are separated by **database index**, not by service. The §3 table lists which consumer uses which index.
 
 ## 1. Overview
 
-Image: `redis:7.2.14-alpine`. Persistence: AOF (`--appendonly yes`). Auth: one shared password (`REDIS_PASSWORD`), with no ACL users. Every consumer connects to `redis:6379` by Docker DNS on `backend-network`. The host port (default `63025`) is for debugging.
+Image: `redis:7.2.14-alpine`. Persistence: AOF (`--appendonly yes`) and default scheduled RDB snapshots (§9). Auth: one shared password (`REDIS_PASSWORD`), with no ACL users. Every consumer connects to `redis:6379` by Docker DNS on `backend-network`. The host port (default `63025`) is for debugging.
 
-Volume: `${PROJECT_NAME}-redis-data` (AOF append log). `./stop.sh --cold` removes it.
+Volume: `${PROJECT_NAME}-redis-data` (AOF files and RDB snapshots). `./stop.sh --cold` removes it.
 
 ## 2. Access
 
 | Path | URL | Notes |
 |---|---|---|
-| Host (debug) | `localhost:${REDIS_PORT}` (default `63025`) | Use with `redis-cli -h 127.0.0.1 -p 63025 -a "$REDIS_PASSWORD"`. |
-| Internal | `redis://:${REDIS_PASSWORD}@redis:6379/<db>` | What sibling containers use. |
+| Host (debug) | `localhost:${REDIS_PORT}` (default `63025`) | Prefer `docker exec -it <project>-redis redis-cli`; the container sets `REDISCLI_AUTH`. From the host, use `REDISCLI_AUTH=<REDIS_PASSWORD from .env> redis-cli -h 127.0.0.1 -p 63025`. |
+| Internal | `redis://:${REDIS_PASSWORD_URI}@redis:6379/<db>` | What sibling containers use; the password component is percent-encoded. |
 | Kong | — | Redis is infrastructure; no Kong route. |
 
 Canonical port table: [Ports and Routes](Reference-Ports).
@@ -26,12 +27,22 @@ Canonical port table: [Ports and Routes](Reference-Ports).
 REDIS_SOURCE=container                                 # only value
 REDIS_PORT=63025                                       # host port; container port is always 6379
 REDIS_PASSWORD=redis_password                          # placeholder; ./start.sh replaces it with a random value on first run
-REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0      # default; consumers override db index
+REDIS_PASSWORD_URI=redis_password                      # derived automatically from REDIS_PASSWORD
+REDIS_URL=redis://:${REDIS_PASSWORD_URI}@redis:6379/0  # default; consumers override db index
 REDIS_MAXMEMORY=0                                      # no cap; see §9
 REDIS_MAXMEMORY_POLICY=volatile-lru
 ```
 
 To change `REDIS_PASSWORD`, edit `.env` and rerun `./start.sh`. Redis and every consumer read the password only when their containers start, so all of them must be recreated.
+
+Keep `REDIS_PASSWORD` as the raw password. Startup synchronizes `REDIS_PASSWORD_URI` with its percent-encoded value, including after rotation.
+URL consumers use the encoded value; Redis server arguments, `REDISCLI_AUTH` and separate password fields use the raw value.
+Treat both values as secrets. Encoding does not hide a password.
+
+Compose refuses a blank `REDIS_PASSWORD`, because Redis would otherwise start without authentication. `./start.sh` replaces a blank value in `.env` with a random one.
+
+Atlas resolves password references and shell overrides for its Compose child processes. It keeps resolved credentials out of the saved file.
+In those cases, recreate services through `./start.sh`; a bare Compose command does not receive those derived values.
 
 Database-index convention (consumer-built URLs):
 
@@ -43,7 +54,7 @@ Database-index convention (consumer-built URLs):
 | 4 | celery | broker + result backend (`CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND`) |
 | 5 | trueforge | `REDIS_URL` |
 
-A consumer that needs its own namespace builds a URL from `${REDIS_PASSWORD}` and `redis:6379/<db>`.
+A consumer that needs its own namespace builds a URL from `${REDIS_PASSWORD_URI}` and `redis:6379/<db>`.
 
 ## 4. Architecture & wiring
 
@@ -68,7 +79,7 @@ A consumer that needs its own namespace builds a URL from `${REDIS_PASSWORD}` an
 
 ## 5. LightRAG KV store
 
-When `LIGHTRAG_SOURCE != disabled` AND `REDIS_SOURCE != disabled`, LightRAG uses Redis `db=2` as its KV and doc-status backend (via `RedisKVStorage`). Use `redis-cli -a "$REDIS_PASSWORD" -n 2 --scan --pattern '*'` to inspect.
+When `LIGHTRAG_SOURCE != disabled` AND `REDIS_SOURCE != disabled`, LightRAG uses Redis `db=2` as its KV and doc-status backend (via `RedisKVStorage`). Use `docker exec <project>-redis redis-cli -n 2 --scan --pattern '*'` to inspect.
 
 ## 6. Capabilities & limitations
 
@@ -85,7 +96,7 @@ Support tier: **experimental** — Capability contract declared; no cited cold-s
 
 ## 7. Troubleshooting
 
-**`NOAUTH Authentication required`.** Consumer's `REDIS_URL` is missing the password segment. Inspect with `docker exec <project>-backend env | grep REDIS_URL`. Expected shape: `redis://:${REDIS_PASSWORD}@redis:6379/<db>` — note the leading colon before the password (no username).
+**`NOAUTH Authentication required`.** Consumer's `REDIS_URL` is missing the password segment. Inspect with `docker exec <project>-backend env | grep REDIS_URL`. Expected shape: `redis://:${REDIS_PASSWORD_URI}@redis:6379/<db>` — note the leading colon before the encoded password (no username). Keep this output private.
 
 **n8n `EXECUTIONS_MODE=queue` workflows hang.** Check `docker logs <project>-redis` for connection errors from n8n. n8n's queue mode uses Redis db `/0` (`QUEUE_BULL_REDIS_DB: 0`). If the password changed and n8n was not recreated, its workers retry forever (§3).
 
@@ -121,28 +132,36 @@ if not image.strip():
     raise SystemExit("Set REDIS_IMAGE in the active env file before recovery.")
 print(image, end="")
 PY
-) || exit 1
+) && {
 ./stop.sh
 VOLUME=<project>-redis-data
 docker run --rm -v "$VOLUME":/data -v "$PWD":/backup "$REDIS_IMAGE" \
-  tar czf /backup/redis-aof-backup.tgz -C /data appendonlydir || exit 1
+  tar czf /backup/redis-aof-backup.tgz -C /data appendonlydir && {
 docker run --rm -it -v "$VOLUME":/data -w /data/appendonlydir "$REDIS_IMAGE" \
   redis-check-aof --fix appendonly.aof.manifest   # answer y to truncate
 ./start.sh
+}
+}
 ```
 
-If the doctor reports that the base snapshot is not sane, `--fix` cannot repair it. Restore an earlier backup, or remove the volume (`docker volume rm "$VOLUME"`) to start Redis empty and lose its queue, sessions and cache. To restore a backup, extract it through the same container, because the archive is root-owned on Linux:
+If the doctor reports that the base snapshot is not sane, `--fix` cannot repair it. The `./start.sh` above then fails, and the restarting Redis keeps using the volume. Restore an earlier backup, or remove the volume (`docker volume rm "$VOLUME"`) to start Redis empty and lose its queue, sessions and cache.
+
+Run `./stop.sh` first: Docker refuses to remove a volume that any container uses, and Redis must not read the AOF during a restore. `VOLUME` and `REDIS_IMAGE` come from the sequence above. In a new shell, rerun its `REDIS_IMAGE` assignment and set `VOLUME=<project>-redis-data` first. To restore a backup, extract it through the same container, because the archive is root-owned on Linux:
 
 ```bash
+./stop.sh
 docker run --rm -v "$VOLUME":/data -v "$PWD":/backup "$REDIS_IMAGE" \
   sh -c 'rm -rf /data/appendonlydir && tar xzf /backup/redis-aof-backup.tgz -C /data'
+./start.sh
 ```
 
 **Data loss after `./stop.sh --cold`.** Expected — `--cold` deletes the `${PROJECT_NAME}-redis-data` volume, taking the AOF log with it. Use `./stop.sh` (no `--cold`) to preserve queue/session state across restarts.
 
+Replace `<project>` with `PROJECT_NAME` from `.env` (default `atlas`).
+
 ```bash
-docker compose ps redis
-docker compose logs -f redis
+docker ps --all --filter "name=^<project>-redis$"
+docker logs -f <project>-redis
 docker exec <project>-redis redis-cli INFO server
 ```
 
@@ -156,7 +175,9 @@ For general startup and routing issues, see [Troubleshooting](Quick-Start-Troubl
 
 **Force AOF rewrite.** `BGREWRITEAOF` compacts the AOF after heavy churn. It is safe to run at any time.
 
-**Cold-start vs warm-start.** `./stop.sh` (no flags) keeps the AOF, and Redis replays it on the next start, so the n8n queue and sessions survive. `./stop.sh --cold` deletes the volume.
+**Cold-start vs warm-start.** `./stop.sh` (no flags) keeps the persistence files.
+With AOF enabled, Redis loads the AOF files at startup instead of the standalone RDB snapshot.
+`./stop.sh --cold` deletes the volume, including queue and session state.
 
 ## 9. Tuning
 
@@ -177,7 +198,15 @@ Stack-relevant knobs (the first two are `.env` settings; the rest need a Compose
 | `maxmemory` | unbounded | 75% of container memory budget |
 | `maxmemory-policy` | `volatile-lru` | Keep for the mixed stock workload; use a dedicated cache instance before selecting `allkeys-lru`. |
 | `appendfsync` | `everysec` | leave as-is; `always` is overkill, `no` loses queue state on crash |
-| `save` (RDB) | disabled | enable for faster cold-start replay |
+| `save` (RDB) | Enabled: 3600 seconds / 1 change; 300 seconds / 100 changes; 60 seconds / 10000 changes | Account for background snapshot CPU and disk use. |
+
+For the pinned Redis 7.2.14 image, Compose sets `--appendonly yes` and leaves `save` unspecified.
+AOF persists writes for startup recovery. The built-in RDB schedule remains enabled independently of AOF.
+Each threshold combines elapsed time since the last successful save with a minimum number of changes.
+See the [Redis 7.2.14 persistence defaults](https://github.com/redis/redis/blob/7.2.14/redis.conf#L418-L454).
+
+The default `stop-writes-on-bgsave-error yes` can deny writes when scheduled RDB snapshots are enabled and the latest background save fails.
+This RDB-related write denial clears after background saving succeeds.
 
 Set `REDIS_MAXMEMORY` and `REDIS_MAXMEMORY_POLICY` in `.env`. The remaining low-level knobs require a targeted Compose change.
 
@@ -186,7 +215,7 @@ Set `REDIS_MAXMEMORY` and `REDIS_MAXMEMORY_POLICY` in `.env`. The remaining low-
 - **Shared password.** Every consumer uses the same `REDIS_PASSWORD`. A compromised n8n container can read LiteLLM's budget counters and backend sessions. Redis 7 ACLs would fix this — see Future — Unused features.
 - **No TLS in-cluster.** Traffic on `backend-network` is unencrypted. This is acceptable on one host, not across hosts. Use `stunnel` or a Redis build with native TLS if traffic crosses a trust boundary.
 - **Host port.** `REDIS_PORT` (default 63025) binds to `127.0.0.1` unless you widen `HOST_BIND_IP`. Every consumer shares one password, so do not widen the bind without a firewall.
-- **AOF includes commands, not just data.** `appendonly.aof` is a literal command log; anyone with read access to the volume can reconstruct every key. Treat the volume as confidential.
+- **Persistence files contain application data.** AOF files can contain commands and an RDB base snapshot; scheduled snapshots also contain stored data. Treat the volume as confidential.
 
 ## 11. Further reading
 
@@ -240,8 +269,8 @@ _No upstream calls._
 <a id="64-future--missing-pair-integrations"></a>
 
 - **redis ↔ comfyui** — *Why:* ComfyUI's compose declares `depends_on: redis` (startup ordering only) but the container receives no `REDIS_URL`. A real link would let n8n or the Backend queue generation jobs in a Redis list or stream. A sidecar publisher would return `progress`/`executed` events and replace the per-caller websocket pattern. *Mechanism:* ComfyUI custom node + `redis-py` writing `XADD comfyui:events` on progress; producers `BLPOP comfyui:jobs` from a tiny worker that calls `/prompt`. *Effort:* medium. *Confidence:* medium.
-- **redis ↔ local-deep-researcher** — *Why:* LDR's compose has no `REDIS_URL`. Dbs `/3`, `/4` and `/5` belong to JupyterHub, Celery and TrueForge, so an LDR checkpointer would take a new index such as `/6`. LangGraph's Redis checkpointer would let long-running research runs survive container restarts and let backend stream node-by-node progress. *Mechanism:* `redis://:${REDIS_PASSWORD}@redis:6379/6` consumed by `langgraph.checkpoint.redis.RedisSaver`; `PUBSUB` channel `ldr:run:<id>` for progress. *Effort:* small. *Confidence:* high.
-- **redis ↔ hermes** — *Why:* Hermes has no shared state between requests; conversation memory, tool-call rate-limits, and per-user budget counters live in process. *Mechanism:* Hermes custom skill reads/writes `hermes:session:<id>` hashes and `hermes:ratelimit:<user>` counters via `redis-py`. *Effort:* small. *Confidence:* medium.
+- **redis ↔ local-deep-researcher** — *Why:* LDR's compose has no `REDIS_URL`. Dbs `/3`, `/4` and `/5` belong to JupyterHub, Celery and TrueForge, so an LDR checkpointer would take a new index such as `/6`. LangGraph's Redis checkpointer would let long-running research runs survive container restarts and let backend stream node-by-node progress. *Mechanism:* `redis://:${REDIS_PASSWORD_URI}@redis:6379/6` consumed by `langgraph.checkpoint.redis.RedisSaver`; `PUBSUB` channel `ldr:run:<id>` for progress. *Effort:* small. *Confidence:* high.
+- **redis ↔ hermes** — *Why:* Hermes persists sessions and memories in `hermes-data`, without a shared database. Redis could provide counters and session state shared across replicas. *Mechanism:* Hermes custom skill reads/writes `hermes:session:<id>` hashes and `hermes:ratelimit:<user>` counters via `redis-py`. *Effort:* small. *Confidence:* medium.
 - **redis ↔ doc-processor** — *Why:* document parsing is expensive and idempotent on file SHA. A Redis cache keyed on `sha256(file)` lets repeat ingests (common during n8n flow iteration) short-circuit; a Redis stream broadcasts `doc:parsed` events to backend + weaviate ingest. *Mechanism:* cache: `SETEX doc:parsed:<sha> 86400 <json>`; event bus: `XADD doc:events`. *Effort:* small. *Confidence:* medium.
 - **redis ↔ weaviate** — *Why:* embedding generation dominates ingest latency; a content-hash → vector cache cuts repeat-ingest cost dramatically and de-duplicates concurrent embeddings across n8n/backend. *Mechanism:* `GET emb:<model>:<sha>` before calling Weaviate's vectorizer; `SETEX` on miss. Lives behind a tiny helper in backend. *Effort:* medium. *Confidence:* medium.
 
@@ -262,4 +291,4 @@ _No upstream calls._
 - **Pub/Sub channels** — *Why pursue:* live progress streaming for ComfyUI and LDR to the Open WebUI chat surface without polling. *Effort:* small.
 - **Redis ACL users** — *Why pursue:* replace the single shared `REDIS_PASSWORD` with per-service users so a compromised n8n container cannot read LiteLLM's budget counters. *Effort:* small.
 - **Workload-specific memory classes** — *Why pursue:* separate cache and queue instances could each have their own cap and policy, not one shared budget and `volatile-lru`. *Effort:* medium.
-- **RDB snapshots alongside AOF** — *Why pursue:* faster cold-start restore; current `--appendonly yes` is durable but slow to replay on large datasets. *Effort:* small.
+- **Workload-specific RDB scheduling** — *Why pursue:* tune the existing snapshot thresholds and their CPU/disk costs for measured workloads. *Effort:* small.

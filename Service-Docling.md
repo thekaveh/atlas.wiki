@@ -20,6 +20,11 @@ setup, configuration and integration.
   or device configuration returns `503 unavailable`; health reports the
   converter only and does not claim lazily loaded model artifacts.
 
+**Model cache volume.** The GPU provider downloads its layout and table models
+into the `<project>-doc-gpu-cache` volume. The `<project>-doc-models` and
+`<project>-doc-output` volumes are mounted but unused. They stay declared so
+that cold cleanup still removes them on hosts that ran docling-gpu.
+
 **JSON image references.** Uploaded Docling JSON keeps embedded images. Both
 providers ignore filesystem paths, `file:` URIs and unsupported image schemes
 before enrichment or export. Only `data:`, `http:` and `https:` references
@@ -28,14 +33,21 @@ from other input formats keep their existing handling.
 
 **Timeouts and fallback.**
 
-- Backend and Celery extraction wait up to `DOCLING_INFERENCE_TIMEOUT_SECONDS` plus 30 s for Docling. `TIKA_TIMEOUT_SECONDS` does not apply.
+- Backend and Celery extraction set their Docling client timeout to `DOCLING_INFERENCE_TIMEOUT_SECONDS` plus 30 s, capped at 3,600 s.
+    `TIKA_TIMEOUT_SECONDS` does not apply.
+
 - Backend `POST /documents/extract` routes long-tail formats straight to Tika.
   These include legacy Office (`.doc`, `.xls`, `.ppt`), `.epub`, mail, RTF,
   OpenDocument and archives. Atlas's Docling providers answer an unsupported
   format with 500, not 415.
 - Celery RAG ingestion follows the profile's `parser_order`.
   It can try Tika after Docling fails.
-- Kong cuts `api.localhost` requests at 300 s. The HTTP client gets a 504 while the conversion continues.
+- Kong's upstream read/write timeouts have a 3,630 s floor for Backend `api.localhost`.
+    The direct `docling-api` route uses `DOCLING_INFERENCE_TIMEOUT_SECONDS` plus 30 s (930 s by default).
+    Backend uses the larger of its floor and that Docling value plus another 30 s.
+    Both values are capped at 2,147,483,646 ms.
+    See [Kong proxy timeouts](Service-Kong#42-proxy-timeouts).
+
 - A Celery RAG ingestion has its own limits, `RAG_INGESTION_TASK_SOFT_TIME_LIMIT_SECONDS` and `RAG_INGESTION_TASK_TIME_LIMIT_SECONDS`. By default they are the larger of 3840 / 3900 s and the global Celery limits.
 
 ## 2. Capabilities & limitations

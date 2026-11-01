@@ -61,7 +61,7 @@ if not value.strip():
     raise SystemExit("Set TEI_RERANKER_PORT in the active configuration file")
 print(value, end="")
 PYCONFIG
-) || exit 1
+) &&
 curl -s "http://localhost:${TEI_RERANKER_PORT}/rerank" \
   -H 'Content-Type: application/json' \
   -d '{
@@ -91,7 +91,7 @@ if not value.strip():
     raise SystemExit("Set LITELLM_PORT in the active configuration file")
 print(value, end="")
 PYCONFIG
-) || exit 1
+) &&
 LITELLM_MASTER_KEY=$(PYTHONPATH=bootstrapper uv run --project bootstrapper python - <<'PYCONFIG'
 from core.config_parser import ConfigParser
 
@@ -103,7 +103,7 @@ if not value.strip():
     raise SystemExit("Set LITELLM_MASTER_KEY in the active configuration file")
 print(value, end="")
 PYCONFIG
-) || exit 1
+) &&
 curl -s "http://localhost:${LITELLM_PORT}/v1/rerank" \
   -H "Authorization: Bearer ${LITELLM_MASTER_KEY}" \
   -H 'Content-Type: application/json' \
@@ -113,6 +113,8 @@ curl -s "http://localhost:${LITELLM_PORT}/v1/rerank" \
 
 - **Provider prefix.** `/rerank` is the Cohere-shaped API (`{query, documents}`), not an OpenAI modality. LiteLLM registers TEI through the **`huggingface/`** rerank provider, which translates the request into TEI's `{query, texts}`. The `infinity`, `jina` and `cohere` prefixes send `{query, documents}`, which TEI rejects, so `huggingface/` is pinned.
 - **Backend adapter vs LiteLLM.** The backend `/lightrag/rerank` adapter serves LightRAG's client shape. LiteLLM `/v1/rerank` is the standard path for other consumers. No TEI API key is needed: TEI is unauthenticated in-network, and init writes the endpoint into `config.yaml`.
+
+The Backend adapter has its own [admission and caller deadline limits](Service-Backend#51-lightrag--tei-rerank-adapter-post-lightragrerank-415). Those limits apply to `/lightrag/rerank`, not native TEI or LiteLLM rerank routes.
 
 ## 5. Capabilities & limitations
 
@@ -145,7 +147,7 @@ if not value.strip():
     raise SystemExit("Set TEI_RERANKER_PORT in the active configuration file")
 print(value, end="")
 PYCONFIG
-) || exit 1
+) &&
 curl -fs "http://localhost:${TEI_RERANKER_PORT}/health"   # 200 OK when up
 ```
 

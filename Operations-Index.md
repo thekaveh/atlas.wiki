@@ -11,13 +11,16 @@ Related operator pages:
 - [Access and Credentials](Access-Credentials): login details and secrets.
 - [Expected Startup Warnings](Startup-Warnings): expected log lines and conditions that need operator action.
 - [Reusing Atlas](Reusing-Atlas) and [Submodule Usage](Submodule-Usage): Atlas inside a parent project.
-- [Troubleshooting](Troubleshooting): recovery steps for failed starts.
+- [Quick Start Troubleshooting](Quick-Start-Troubleshooting): recovery steps for failed starts.
+- [Sudo Recovery](Troubleshooting): fixes for a launch or stop that ran under `sudo`.
 
 ## 1. Runtime Commands
 
-Each line below is a complete command. None of them deletes data or edits the
-host; §1.1 lists the commands that do. The `--consumer` lines need an
-`atlas.consumer.yml` file in the current directory.
+Each line below is a complete command. Starts and env backfill can update local
+configuration. A start can also provision or launch enabled managed host
+services (§8). Section 1.1 highlights destructive actions and explicit host
+cleanup. The `--consumer` lines need an `atlas.consumer.yml` file in the current
+directory.
 
 ```bash
 ./start.sh
@@ -89,8 +92,15 @@ Compose health gates, prints a per-service status summary, and exits instead of
 following logs. Add `--json` for machine-readable status in CI or parent-repo
 wrappers.
 
+The detached summary requires every expected enabled Compose service and replica.
+Missing targets fail even when the reported containers are healthy. Human and
+JSON summaries name each missing service and its replica deficit. Explicitly
+skipped optional image builds remain listed separately as `not_started`.
+See [the automation contract](Reusing-Atlas#613-scripted-bring-up-for-automation).
+
 **`./start.sh` exit codes and cancelling.** `0` means the stack started. `1`
-means it did not: a build, `up` or one-shot init container failed. An init
+means it did not: a build, `up`, one-shot init container or detached readiness
+check failed. Missing expected services or replicas also exit `1`. An init
 failure report includes up to 40 log lines when available, before cancellation.
 `Ctrl+C` differs by front end:
 
@@ -145,7 +155,9 @@ a log excerpt into one local `.tar.gz` you can attach to an issue. A relative
 - `./start.sh doctor --bundle PATH` runs the checks and writes the bundle.
 - `./start.sh --support-bundle PATH` writes one only if the startup pipeline
   fails:
-    - In the Textual app, that is the launch; the log excerpt is the session log.
+    - In the Textual app, that is the launch. One `session.log` excerpt contains
+      recent retained output in chronological order, captured when export is
+      requested. Later rollback diagnostics are beyond that cutoff.
     - Under `--no-tui`, that is the startup steps; the log excerpt is what the run
       printed. Docker Compose output that goes straight to the terminal is not
       captured.
@@ -164,14 +176,16 @@ a log excerpt into one local `.tar.gz` you can attach to an issue. A relative
   log excerpt shows its first and last 20 lines, since the pane already holds
   that log. Ctrl+Q waits until the bundle is written.
 
-The file is created owner-only (`0600`). **Atlas does not upload the bundle.**
+The file is created owner-only (`0600`). A symlink at `PATH` is replaced, not
+followed. **Atlas does not upload the bundle.**
 While checks run, Python socket connections outside loopback or a Unix socket
 are refused in every thread.
 
 A check that exceeds the collection budget is reported as `unavailable`; its
-thread can keep running. The guard stays active until all check threads finish,
-even after collection returns. A check that never finishes keeps the guard
-active for that process.
+thread can keep running. Like a failed check, an `unavailable` check makes
+`doctor --bundle` exit non-zero. The guard stays active until all check
+threads finish, even after collection returns. A check that never finishes
+keeps the guard active for that process.
 
 The guard does not cover subprocesses such as `docker compose config` or DNS
 lookups. A check that probes a non-local address reports that it could not
@@ -184,6 +198,8 @@ the bundle's generation time, so archive metadata carries no user or host names.
 
 `bundle.json` contains:
 
+- `ok`: `false` when any check failed or was `unavailable`. A `warn` or
+  `skipped` check keeps it `true`.
 - `checks`: every doctor check, `id` / `status` / `message` / `available`.
   `skipped` checks (for example, the service is disabled) are recorded, not
   dropped. So are `unavailable` checks (it raised, ran past the time budget, or
@@ -193,8 +209,11 @@ the bundle's generation time, so archive metadata carries no user or host names.
   change it. The origin is the file that sets the key: a consumer manifest or
   its env file, `ATLAS_ENV_USER_FILE`, `.env.user`, or `.env`.
 - `config`: the allowlisted keys, with the same `value` / `origin` / `action`.
-- `logs`: per excerpt, its original and kept size and whether it was cut.
-- `truncation`: every cut the caps forced.
+- `logs`: availability, source and kept byte counts, and truncation state.
+  Session `original_bytes` counts retained physical segments, including headers.
+  `history_omitted`, `source_head_cut`, `segments` and `cutoff` describe the
+  selected evidence. Evicted historical bytes are not counted.
+- `truncation`: size cuts, missing history, unavailable sources and safety omissions.
 - `omitted`: how many fields the allowlist left out.
 - `context`, `host` (OS, CPU architecture, Python version), and `allowlist`.
 
@@ -211,7 +230,12 @@ configuration key. It only adds fields, and they are redacted too.
 
 **Bounds.** Collection is bounded in size and time:
 
-- Each log excerpt keeps its last 256 KiB.
+- Each final log excerpt keeps at most its last 256 KiB after redaction.
+- Raw session capture reads at most 1 MiB across all selected segments.
+  A 64 KiB context allowance supports safe handling of source boundaries.
+- Final uncompressed archive members together have a 4 MiB cap, including
+  `bundle.json`. This counts member payloads, excluding tar headers and
+  compression; it is not a compressed `.tar.gz` file-size cap.
 - Each text field keeps 8,192 characters.
 - Collection waits for all checks within one 60-second wall-time budget;
   it does not terminate a check thread that exceeds the budget.
@@ -219,9 +243,14 @@ configuration key. It only adds fields, and they are redacted too.
 
 Each cut is recorded in `truncation`. If `.env` cannot be read, log excerpts are
 left out, because their known secret values could not be scrubbed.
+If diagnostic metadata alone exceeds the aggregate cap, collection fails
+visibly without writing an archive. Checks and configuration are not silently
+dropped to fit.
 
-**Redaction is best-effort.** Terminal colour codes are stripped first. Then
-every string is scrubbed of:
+**Redaction is best-effort.** Adjacent retained session payloads are reconstructed
+without generated headers before scrubbing. Missing initial or middle history
+is reported; disconnected segments are not joined. Terminal colour codes are
+stripped, then every string is scrubbed of:
 
 - URL credentials (`scheme://user:pass@host`);
 - `Authorization`, `Cookie` and API-key headers, and `Bearer` / `Basic` /
@@ -241,6 +270,9 @@ password placeholders. A pattern above still catches short values as
 
 A secret in an unusual shape can still get through, and so can one the
 terminal wrapped across lines. Read the preview before you share the file.
+An uncertain leading fragment, ambiguous private-key body or insufficient
+known-value context can be omitted for safety. The preview reports the omission
+before the archive is written. Redaction precedes final byte truncation.
 
 ## 5. Endpoint Contract Export
 

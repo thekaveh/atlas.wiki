@@ -58,6 +58,8 @@ Atlas runs as its own stack. Your RAG project is a separate Compose project that
 
 ### 3.2. Step 2 — Join Atlas's network from your project
 
+The external network must already exist. Start Atlas first to create `${PROJECT_NAME}-network`, then use that name in your project's network declaration.
+
 In your project's `docker-compose.yml`, declare Atlas's network as **external** and attach your service to it:
 
 ```yaml
@@ -160,7 +162,7 @@ env:
 # compose_overlays:
 #   - ./compose/myproject-overlay.yml    # external overlay; no symlink into infra/
 # backend_plugins:
-#   - ./backend/plugins                  # mounted into the backend plugin seam (step 6)
+#   - ./backend/plugins                  # host roots; mount them with a compose overlay (step 6)
 # Optional blocks: storage, litellm_models, n8n_workflows, rag_ingestion_profiles,
 # lightrag_query_profiles, managed_host_services, model_sidecars, custom_nodes, blender_mcp
 ```
@@ -201,7 +203,9 @@ The shown `--detach` command exits after the health checks. Add `--track <key>` 
 
 Host tools read `ATLAS_<SVC>_HOST_ENDPOINT` (for example `ATLAS_MINIO_HOST_ENDPOINT`). In-network containers use the service name (`http://minio:9000`). Do not hard-code `localhost:<port>`, because it moves with `BASE_PORT`. With `BASE_PORT: auto`, export after the first start. Full field list: [§6.5](#65-exporting-the-endpoint-contract-endpoints-export).
 
-**6. Backend plugin seam.** Atlas mounts each `backend_plugins` directory into the backend at `/app/plugins`. A plugin that serves an OpenAI-compatible route can appear as a LiteLLM model ([`litellm_models`](Consumer-Manifest#9-litellm_models)). A plugin gets object storage from the exported scoped variables (`ATLAS_STORE_<CONSUMER>_<STORE>_*`). Do not hand-wire `MINIO_PUBLIC_ENDPOINT` or a published MinIO port. Details: [§6.3](#63-adding-backend-api-routes-via-the-plugin-seam) and [Consumer Manifest Reference §7](Consumer-Manifest#7-storage).
+**6. Backend plugin seam.** Atlas resolves each `backend_plugins` directory to an absolute host path in `BACKEND_PLUGINS_DIR`. It does not mount them, so list an overlay under `compose_overlays` that binds each root into the backend. Details: [§6.3](#63-adding-backend-api-routes-via-the-plugin-seam) and [Consumer Manifest Reference §8](Consumer-Manifest#8-backend_plugins-and-pluginyml).
+
+A plugin that serves an OpenAI-compatible route can appear as a LiteLLM model ([`litellm_models`](Consumer-Manifest#9-litellm_models)). A plugin gets object storage from the exported scoped variables (`ATLAS_STORE_<CONSUMER>_<STORE>_*`). Do not hand-wire `MINIO_PUBLIC_ENDPOINT` or a published MinIO port. Storage details: [Consumer Manifest Reference §7](Consumer-Manifest#7-storage).
 
 **7. Teardown.**
 
@@ -231,7 +235,7 @@ myproject/
 ├── atlas.env.user                    # optional flat overlay (gitignored: secrets)
 ├── compose/
 │   └── myproject-overlay.yml         # external overlay (no symlink into infra/)
-├── backend/plugins/myproject-rag/    # backend plugin (→ /app/plugins)
+├── backend/plugins/myproject-rag/    # backend plugin (bind-mounted by compose/myproject-overlay.yml)
 ├── n8n/myproject-flow.workflow.json  # seeded workflow (n8n_workflows)
 ├── scripts/start.sh                  # thin launcher (the step-4 command)
 ├── src/                              # your application code
@@ -340,12 +344,9 @@ services:
       - "${HOST_BIND_IP-127.0.0.1:}8090:8090"      # choose a free host port yourself
     networks:
       - backend-network
-
-networks:
-  backend-network:
-    name: ${PROJECT_NAME}-network
-    external: true
 ```
+
+This fragment merges into Atlas's Compose project. Atlas's root configuration creates and manages `backend-network`; the service attaches without redeclaring the network as external.
 
 **Scope.** Overlay services launch, but Atlas's wizard, port allocator and generated `.env.example` do not know them. You manage their image, ports and env in the fragment. Use `${HOST_BIND_IP-127.0.0.1:}` on published ports to keep Atlas's loopback default. To keep the service in its own repo, use Method A.
 
@@ -382,11 +383,13 @@ For CI, cron or parent-repo wrapper scripts, use the detached path. Do not backg
 ./start.sh --no-tui --detach
 ```
 
-`--detach` (alias `--no-follow`) runs the normal start, waits for health, prints a per-service status summary and exits. It exits `0` only when the summary is healthy. It starts only the enabled services (after tracks, overrides and consumer overlays), so a broken build of a disabled service cannot stop it.
+`--detach` (alias `--no-follow`) runs the normal start, waits for health, prints a per-service status summary and exits. It exits `0` only when every expected enabled Compose service and replica is accounted for and healthy or successfully completed. Expected targets come from the rendered launch configuration, after tracks, overrides, consumer overlays and optional build exclusions. Zero-scale services are excluded.
+
+A missing service or replica fails readiness and exits `1`, even when all reported containers are healthy. The summary names the service and its expected, observed and missing replica counts. Duplicate container records and unrelated orphan containers cannot supply missing replicas. This checks container readiness; it does not verify application workloads.
 
 A service still in its health start period (`health=starting`) is polled again for up to about 120 s before it counts as failed. A failed service is named in the summary, with its exit code when available. A stopped server fails even when it exits with code `0`.
 
-Successful one-shot completion requires a zero exit and a known finite role. Atlas recognizes its built-in jobs and consumer jobs referenced by `depends_on` with `condition: service_completed_successfully`. Unknown stopped services fail; `restart: no` alone does not prove a finite role. If Compose configuration cannot be inspected, exited services cannot count as successful.
+Successful one-shot completion requires an observed zero exit and a known finite role. An absent one-shot fails readiness. Atlas recognizes its built-in jobs and consumer jobs referenced by `depends_on` with `condition: service_completed_successfully`. Unknown stopped services fail; `restart: no` alone does not prove a finite role. If desired Compose configuration or container status cannot be inspected, readiness fails with an inspection error.
 
 Add `--json` for machine-readable status:
 
@@ -396,9 +399,10 @@ Add `--json` for machine-readable status:
 
 When the start reaches the summary, the payload is `{"ok", "services", "converged_after_grace", "not_started"}`:
 
-- `not_started` lists services left out of `up` because their image build failed. The start still counts as a success, so check it when completeness matters.
+- `not_started` lists optional services explicitly left out of `up` because their image build failed. These exclusions can still permit success; check the list when your application needs them.
+- A missing target adds a failed `services` entry with `state: "missing"`, `expected_replicas`, `observed_replicas` and `missing_replicas`. The payload has `ok: false`.
 - `converged_after_grace` is `true` when the stack became healthy only inside the grace window.
-- If the final status poll fails, `ok` is `false`, and the payload has an `error` string and empty `services`.
+- If desired configuration or the final status inventory is unavailable or malformed, `ok` is `false`. The payload has an `error` string and empty `services`.
 - If the start stops earlier, the payload is `{"ok": false, "exit_code": N}`, and stderr names the services. Causes are invalid input, a failed setup step or a failed `up`. Check `ok` before you read other keys.
 
 Managed host runtimes and their teardown: [§7.5](#75-coexist-with-host-run-services-localhost-sources).
@@ -455,16 +459,16 @@ At startup the backend mounts each package in `$BACKEND_PLUGINS_DIR` (default `/
 
 **Apply plugin changes by recreating the backend.** Run `./start.sh --consumer <manifest>` again. A bare `docker compose up -d --force-recreate backend` targets the wrong Compose project and drops the overlay that mounts the plugins. The backend's auto-reloader is off by default, so git churn in a bind-mounted plugin tree does not restart it. Set `BACKEND_DEV_RELOAD=true` only while you edit plugin source.
 
-To mount plugins without a manifest, extend Atlas's `backend` service from your parent Compose:
+Atlas does not bind plugin directories into the backend, with or without a manifest. Extend Atlas's `backend` service from your parent Compose. With a manifest, list that file under `compose_overlays`. Compose resolves its relative paths from the Atlas checkout, so mount the absolute `${BACKEND_PLUGINS_DIR}` path that `backend_plugins` sets. Several roots: [Consumer Manifest Reference §8](Consumer-Manifest#8-backend_plugins-and-pluginyml).
 
 ```yaml
-# your parent docker-compose.yml — overlay onto Atlas's backend
+# compose/myproject-overlay.yml — listed under compose_overlays
 services:
   backend:
     volumes:
-      - ./my-plugins:/app/plugins:ro
+      - ${BACKEND_PLUGINS_DIR}:/app/plugins:ro
     environment:
-      BACKEND_PLUGINS_DIR: /app/plugins   # the default; shown for clarity
+      BACKEND_PLUGINS_DIR: /app/plugins   # the container path (the default); never the host value
 ```
 
 Each plugin is a package directory that exposes `router`:
@@ -565,6 +569,8 @@ The field **names are a compatibility contract**: a rename is a breaking change.
 | `ATLAS_<SVC>_PUBLIC_ENDPOINT` | browser-facing public read base (MinIO presigned reads) |
 
 It also emits `ATLAS_KONG_GATEWAY` and every `ATLAS_STORE_*` field from the [storage contract](#612-adding-parent-owned-minio-buckets). Host and Kong URLs follow `BASE_PORT`. The internal and public MinIO endpoints differ; sign presigned URLs against `ATLAS_MINIO_PUBLIC_ENDPOINT`.
+
+**Supabase components.** `ATLAS_SUPABASE_HOST_ENDPOINT` is PostgREST and `ATLAS_SUPABASE_KONG_ENDPOINT` is Studio. `SUPABASE_API_SOURCE=disabled` drops the host field, and `SUPABASE_STUDIO_SOURCE=disabled` drops the Kong field.
 
 **Host-process sources.** `ATLAS_<SVC>_HOST_ENDPOINT` uses the port the host process serves on, not the Compose published port. Container sources use their published port.
 
@@ -690,6 +696,10 @@ For committed consumers that run side by side, set `BASE_PORT: auto` in each man
 
 The allocator skips `63000` and any block another running stack uses, and keeps the block across restarts. Three consumers started in turn get blocks such as `20000`, `20100` and `20200`. A cold start resolves again and still skips used blocks.
 
+With manifest `BASE_PORT: auto`, Atlas checks ownership using the final project selected by `--project` or the wizard. A same-project warm start keeps its owned block. If the project changes, Atlas chooses a free block when the saved block is occupied and Docker can verify ownership. If ownership is unknown, Atlas keeps the saved block and lets port validation refuse conflicts.
+
+An explicit numeric base port takes precedence, including a number typed in the wizard that matches the displayed default. Pressing Enter keeps the inherited choice; manifest `auto` still checks it against the final project. Choosing `auto` explicitly requests a fresh block.
+
 The port probe checks only services that this run enables. It applies this run's `--<svc>-source` flags, the manifest's `*_SOURCE` values and the wizard's answers. After the profile, the manifest and the flags write their sources, Atlas probes the chosen block again. If an enabled service finds its port taken, Atlas uses the next free block.
 
 ```bash
@@ -744,7 +754,7 @@ A warm `./start.sh` always recreates containers (`--force-recreate`). It adds `-
 
 Release archives without Git metadata still track build inputs and targets. A targeted build records only its own target set, so building other services cannot mark a disabled service fresh. An unchanged warm restart skips the build.
 
-**Dockerfile edits are not detected.** The marker does not hash source files, so an uncommitted Dockerfile or build-context edit does not trigger a rebuild. Rebuild only that service, for example `docker compose -p <project> build --no-cache <svc>`, then run `./start.sh`.
+**Dockerfile edits are not detected.** The marker does not hash source files, so an uncommitted Dockerfile or build-context edit does not trigger a rebuild. Rebuild only that service with the `atlas_compose` helper from [Quick Start Troubleshooting](Quick-Start-Troubleshooting), for example `atlas_compose build --no-cache <svc>`, then run `./start.sh`. Set `ATLAS_CONSUMER_MANIFEST` to the launch manifest and keep the launch's `ATLAS_ENV_FILE`.
 
 **Warning:** do not use `./start.sh --cold` to pick up a Dockerfile edit. It rebuilds without cache, but it also **deletes all of the project's volumes** and regenerates `.env` and its secrets. Use it only for a full reset.
 
