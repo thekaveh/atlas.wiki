@@ -11,6 +11,7 @@ Related operator pages:
 - [Access and Credentials](Access-Credentials): login details and secrets.
 - [Expected Startup Warnings](Startup-Warnings): expected log lines and conditions that need operator action.
 - [Reusing Atlas](Reusing-Atlas) and [Submodule Usage](Submodule-Usage): Atlas inside a parent project.
+- [dlt and DuckDB ingestion](Dlt-Duckdb) and [Embedded DuckDB Analytics](Duckdb-Analytics): optional data recipes with their own Python environments.
 - [Quick Start Troubleshooting](Quick-Start-Troubleshooting): recovery steps for failed starts.
 - [Sudo Recovery](Troubleshooting): fixes for a launch or stop that ran under `sudo`.
 
