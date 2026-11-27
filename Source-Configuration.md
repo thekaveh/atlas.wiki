@@ -178,6 +178,7 @@ Each row lists the options from the service's `service.yml` `sources:` block; **
 | `REDPANDA_SOURCE` | `container`, **`disabled`** | Kafka-API broker, console and demo topics. | [Redpanda](Service-Redpanda) |
 | `SEARXNG_SOURCE` | **`container`**, `disabled` | Privacy metasearch. | [SearXNG](Service-Searxng) |
 | `SPARK_SOURCE` | `container`, **`disabled`** | Standalone cluster with Spark Connect. Requires `MINIO_SOURCE=container`. With Spark disabled, set `ZEPPELIN_SOURCE=disabled` too. See §4.3.4. | [Spark](Service-Spark) |
+| `SPEECH_GATE_SOURCE` | **`container`**, `disabled` | Voice-activity check in front of Speaches. Runs only with a `speaches-container-*` STT source. `disabled` sends consumers straight to Speaches. | [Speech Gate](Service-Speech-Gate) |
 | `STT_PROVIDER_SOURCE` | **`speaches-container-cpu`**, `speaches-container-gpu`, `parakeet-container-gpu`, `parakeet-localhost`†, `whisper-cpp-localhost`†, `disabled` | Speech-to-text engine. | [STT Provider](Service-Stt-Provider) |
 | `SUPAVISOR_SOURCE` | `container`, **`disabled`** | Postgres transaction pooler. | [Supavisor](Service-Supavisor) |
 | `TEI_RERANKER_SOURCE` | `container-cpu`, `container-gpu`, `localhost`†, **`disabled`** | Cross-encoder reranker (`mixedbread-ai/mxbai-rerank-base-v1`) with a `/rerank` route. On arm64, `container-cpu` uses the digest-pinned `cpu-arm64-latest` image. LightRAG gets `RERANK_BINDING=null`; direct LightRAG-to-TEI reranking needs an adapter. | [TEI Reranker](Service-Tei-Reranker) |

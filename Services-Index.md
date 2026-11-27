@@ -97,5 +97,6 @@ The *Support* column comes from each family's manifest `support:` block. Tiers a
 | [parakeet](Service-Parakeet) | Parakeet (NVIDIA STT engine) | experimental | all, gen-ai-creative, gen-ai-eng | STT_PROVIDER_SOURCE | speaches-container-cpu | speaches-container-cpu, speaches-container-gpu, parakeet-container-gpu, parakeet-localhost, whisper-cpp-localhost, disabled | litellm |
 | [searxng](Service-Searxng) | SearXNG (privacy metasearch) | experimental | all, gen-ai-eng, gen-ai-rag | SEARXNG_SOURCE | container | container, disabled | redis |
 | [speaches](Service-Speaches) | Speaches (unified TTS + STT) | experimental | all, gen-ai-creative, gen-ai-eng | - | - | - | parakeet, tts-provider |
+| [speech-gate](Service-Speech-Gate) | Speech gate (voice-activity check) | experimental | all, gen-ai-creative, gen-ai-eng | SPEECH_GATE_SOURCE | container | container, disabled | speaches |
 | [tika](Service-Tika) | Apache Tika (fallback extractor) | experimental | all, gen-ai-eng, gen-ai-rag | TIKA_SOURCE | disabled | container, tika-localhost, disabled | - |
 | [tts-provider](Service-Tts-Provider) | TTS provider (text-to-speech engine selector) | experimental | all, gen-ai-creative, gen-ai-eng | TTS_PROVIDER_SOURCE | speaches-container-cpu | speaches-container-cpu, speaches-container-gpu, chatterbox-container-gpu, chatterbox-localhost, disabled | litellm |
