@@ -30,29 +30,29 @@ The *Support* column comes from each family's manifest `support:` block. Tiers a
 | Service | Title | Support | Tracks | SOURCE | Default | Values | Start order |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [backend](Service-Backend) | Backend API (FastAPI) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | BACKEND_SOURCE | container | container | supabase, redis, litellm |
-| [jenkins](Service-Jenkins) | Jenkins (Maven Spark app builder) | experimental | all, data-eng | JENKINS_SOURCE | disabled | container, disabled | silo |
+| [jenkins](Service-Jenkins) | Jenkins (Maven Spark app builder) | experimental | all, data-eng | JENKINS_SOURCE | disabled | container, disabled | minio |
 | [jupyterhub](Service-Jupyterhub) | JupyterHub (DS/ML + LLM notebooks) | experimental | all, data-eng, gen-ai-eng, ml-eng, trading | JUPYTERHUB_SOURCE | container | container, disabled | supabase, redis, litellm |
-| [label-studio](Service-Label-Studio) | Label Studio (dataset review + annotation) | experimental | all, ml-eng | LABEL_STUDIO_SOURCE | disabled | container, disabled | supabase, silo |
+| [label-studio](Service-Label-Studio) | Label Studio (dataset review + annotation) | experimental | all, ml-eng | LABEL_STUDIO_SOURCE | disabled | container, disabled | supabase, minio |
 | [llm-graph-builder](Service-Llm-Graph-Builder) | Neo4j LLM Graph Builder | experimental | all, gen-ai-rag | LLM_GRAPH_BUILDER_SOURCE | disabled | container, disabled | neo4j, litellm, kong |
 | [local-deep-researcher](Service-Local-Deep-Researcher) | Local Deep Researcher (LangGraph research agent) | experimental | all, gen-ai-eng, gen-ai-rag | LOCAL_DEEP_RESEARCHER_SOURCE | container | container, disabled | searxng, litellm |
-| [mlflow](Service-Mlflow) | MLflow (experiment tracking + artifacts) | experimental | all, ml-eng, trading | MLFLOW_SOURCE | disabled | container, disabled | supabase, silo |
+| [mlflow](Service-Mlflow) | MLflow (experiment tracking + artifacts) | experimental | all, ml-eng, trading | MLFLOW_SOURCE | disabled | container, disabled | supabase, minio |
 | [open-webui](Service-Open-Webui) | Open WebUI (chat interface) | experimental | all, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng | OPEN_WEB_UI_SOURCE | container | container, disabled | supabase, redis, litellm |
 | [verba](Service-Verba) | Verba (archived Weaviate RAG UI) | experimental | all, gen-ai-rag | VERBA_SOURCE | disabled | container, disabled | weaviate, litellm, kong |
-| [zeppelin](Service-Zeppelin) | Apache Zeppelin (Spark-first notebook) | experimental | all, data-eng, ml-eng | ZEPPELIN_SOURCE | disabled | container, disabled | spark, silo |
+| [zeppelin](Service-Zeppelin) | Apache Zeppelin (Spark-first notebook) | experimental | all, data-eng, ml-eng | ZEPPELIN_SOURCE | disabled | container, disabled | spark, minio |
 
 ### 1.4. data
 
 | Service | Title | Support | Tracks | SOURCE | Default | Values | Start order |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [iceberg-rest](Service-Iceberg-Rest) | Apache Iceberg REST Catalog | experimental | all, data-eng | ICEBERG_REST_SOURCE | disabled | container, disabled | silo, supabase |
+| [iceberg-rest](Service-Iceberg-Rest) | Apache Iceberg REST Catalog | experimental | all, data-eng | ICEBERG_REST_SOURCE | disabled | container, disabled | minio, supabase |
+| [minio](Service-Minio) | MinIO (S3-compatible object storage) | experimental | all, data-eng, ml-eng, trading | MINIO_SOURCE, MINIO_INIT_SOURCE | container | container, disabled | supabase |
 | [neo4j](Service-Neo4j) | Neo4j (graph database) | experimental | all, data-eng, gen-ai-eng, gen-ai-rag | NEO4J_GRAPH_DB_SOURCE | container | container, localhost, disabled | supabase |
 | [redis](Service-Redis) | Redis (cache & queue) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | REDIS_SOURCE | container | container | supabase |
 | [redpanda](Service-Redpanda) | Redpanda (Kafka API streaming) | experimental | all, data-eng | REDPANDA_SOURCE | disabled | container, disabled | - |
-| [silo](Service-Silo) | Silo (S3-compatible object storage, pgsty fork of MinIO) | experimental | all, data-eng, ml-eng, trading | SILO_SOURCE, SILO_INIT_SOURCE | container | container, disabled | supabase |
-| [spark](Service-Spark) | Apache Spark (standalone cluster) | experimental | all, data-eng, ml-eng | SPARK_SOURCE | disabled | container, disabled | silo |
+| [spark](Service-Spark) | Apache Spark (standalone cluster) | experimental | all, data-eng, ml-eng | SPARK_SOURCE | disabled | container, disabled | minio |
 | [supabase](Service-Supabase) | Supabase (db, auth, api, storage, realtime, studio, meta) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | SUPABASE_DB_SOURCE, SUPABASE_DB_INIT_SOURCE, SUPABASE_META_SOURCE, SUPABASE_STORAGE_SOURCE, SUPABASE_AUTH_SOURCE, SUPABASE_API_SOURCE, SUPABASE_REALTIME_SOURCE, SUPABASE_STUDIO_SOURCE | container | container, disabled | - |
 | [supavisor](Service-Supavisor) | Supavisor (Postgres transaction pooler) | experimental | all, data-eng, gen-ai-eng, gen-ai-rag, ml-eng | SUPAVISOR_SOURCE | disabled | container, disabled | supabase |
-| [trino](Service-Trino) | Trino | experimental | all, data-eng | TRINO_SOURCE | disabled | container, disabled | silo, iceberg-rest |
+| [trino](Service-Trino) | Trino | experimental | all, data-eng | TRINO_SOURCE | disabled | container, disabled | minio, iceberg-rest |
 | [weaviate](Service-Weaviate) | Weaviate (vector database) | experimental | all, data-eng, gen-ai-creative, gen-ai-rag | WEAVIATE_SOURCE, WEAVIATE_INIT_SOURCE, MULTI2VEC_CLIP_SOURCE | container, container-cpu | container, localhost, disabled, container-cpu, container-gpu | supabase, litellm |
 
 ### 1.5. infra
@@ -64,7 +64,7 @@ The *Support* column comes from each family's manifest `support:` block. Tiers a
 | [globals](Service-Globals) | Globals (project + branding) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | - | - | - | - |
 | [grafana](Service-Grafana) | Grafana (observability UI + alerting) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | GRAFANA_SOURCE | disabled | container, disabled | prometheus, supabase, kong, ray |
 | [kong](Service-Kong) | Kong (API gateway) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | KONG_API_GATEWAY_SOURCE | container | container | supabase, redis |
-| [langfuse](Service-Langfuse) | Langfuse (LLM traces + evals) | experimental | all, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | LANGFUSE_SOURCE | disabled | container, disabled | supabase, redis, silo, litellm, kong, ray |
+| [langfuse](Service-Langfuse) | Langfuse (LLM traces + evals) | experimental | all, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | LANGFUSE_SOURCE | disabled | container, disabled | supabase, redis, minio, litellm, kong, ray |
 | [loki](Service-Loki) | Loki (queryable log store) | experimental | all, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng | LOKI_SOURCE | disabled | container, disabled | kong, ray |
 | [otel-collector](Service-Otel-Collector) | OpenTelemetry Collector (telemetry ingest) | experimental | all, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng | OTEL_COLLECTOR_SOURCE | disabled | container, disabled | tempo, loki |
 | [prometheus](Service-Prometheus) | Prometheus (metrics scraper + TSDB) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | PROMETHEUS_SOURCE | disabled | container, disabled | supabase, redis, kong, ray |
@@ -85,8 +85,8 @@ The *Support* column comes from each family's manifest `support:` block. Tiers a
 
 | Service | Title | Support | Tracks | SOURCE | Default | Values | Start order |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [asset-baker](Service-Asset-Baker) | Asset Baker (Blender HP→LP bake) | experimental | all, gen-ai-creative | ASSET_BAKER_SOURCE | disabled | container-cpu, disabled | silo |
-| [asset-worker](Service-Asset-Worker) | Asset Worker (glTF post-processing) | experimental | all, gen-ai-creative | ASSET_WORKER_SOURCE | disabled | container, disabled | silo |
+| [asset-baker](Service-Asset-Baker) | Asset Baker (Blender HP→LP bake) | experimental | all, gen-ai-creative | ASSET_BAKER_SOURCE | disabled | container-cpu, disabled | minio |
+| [asset-worker](Service-Asset-Worker) | Asset Worker (glTF post-processing) | experimental | all, gen-ai-creative | ASSET_WORKER_SOURCE | disabled | container, disabled | minio |
 | [blender-mcp](Service-Blender-Mcp) | Blender MCP | experimental | all, gen-ai-creative | BLENDER_MCP_SOURCE | disabled | localhost, managed-localhost, disabled | - |
 | [chatterbox](Service-Chatterbox) | Chatterbox (voice-cloning TTS, GPU) | experimental | all, gen-ai-creative, gen-ai-eng | - | - | - | tts-provider |
 | [comfyui](Service-Comfyui) | ComfyUI (image generation) | experimental | all, gen-ai-creative, gen-ai-eng | COMFYUI_SOURCE, COMFYUI_INIT_SOURCE | container-cpu, container | container-cpu, container-gpu, localhost, managed-localhost-mps, disabled, container | supabase, litellm, ollama |

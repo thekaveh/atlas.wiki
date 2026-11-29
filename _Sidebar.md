@@ -41,7 +41,7 @@
     - [5.2.29. local-deep-researcher](Service-Local-Deep-Researcher)
     - [5.2.30. loki](Service-Loki)
     - [5.2.31. mcp-servers](Service-Mcp-Servers)
-    - [5.2.32. silo](Service-Silo)
+    - [5.2.32. minio](Service-Minio)
     - [5.2.33. mlflow](Service-Mlflow)
     - [5.2.34. multi2vec-clip](Service-Multi2vec-Clip)
     - [5.2.35. n8n](Service-N8n)
