@@ -45,7 +45,7 @@ The *Support* column comes from each family's manifest `support:` block. Tiers a
 | Service | Title | Support | Tracks | SOURCE | Default | Values | Start order |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [iceberg-rest](Service-Iceberg-Rest) | Apache Iceberg REST Catalog | experimental | all, data-eng | ICEBERG_REST_SOURCE | disabled | container, disabled | minio, supabase |
-| [minio](Service-Minio) | MinIO (S3-compatible object storage) | experimental | all, data-eng, ml-eng, trading | MINIO_SOURCE, MINIO_INIT_SOURCE | container | container, disabled | supabase |
+| [minio](Service-Minio) | MinIO (S3-compatible object storage) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | MINIO_SOURCE, MINIO_INIT_SOURCE | container | container, disabled | supabase |
 | [neo4j](Service-Neo4j) | Neo4j (graph database) | experimental | all, data-eng, gen-ai-eng, gen-ai-rag | NEO4J_GRAPH_DB_SOURCE | container | container, localhost, disabled | supabase |
 | [redis](Service-Redis) | Redis (cache & queue) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | REDIS_SOURCE | container | container | supabase |
 | [redpanda](Service-Redpanda) | Redpanda (Kafka API streaming) | experimental | all, data-eng | REDPANDA_SOURCE | disabled | container, disabled | - |
