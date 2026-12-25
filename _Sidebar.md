@@ -97,6 +97,7 @@
   - [7.7. Submodule Usage](Submodule-Usage)
   - [7.8. Local JSON Ingestion with dlt and DuckDB](Dlt-Duckdb)
   - [7.9. Embedded DuckDB Analytics over Parquet](Duckdb-Analytics)
+  - [7.10. Production profile](Production-Profile)
 - **8. Architecture**
   - [8.1. Platform Architecture](Architecture-Index)
   - [8.2. Platform Overview](Architecture-Platform)
