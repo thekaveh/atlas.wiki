@@ -73,6 +73,7 @@
     - [5.2.61. zeppelin](Service-Zeppelin)
     - [5.2.62. speech-gate](Service-Speech-Gate)
     - [5.2.63. speech-gate test set](Service-Speech-Gate-Testdata)
+    - [5.2.64. local-llm-attach](Service-Local-Llm-Attach)
   - **5.3. Provider And Extension Guides**
     - [5.3.1. Docling Localhost Provider](Provider-Docling-Localhost)
     - [5.3.2. Parakeet Provider Overview](Provider-Parakeet-Overview)

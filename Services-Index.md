@@ -77,6 +77,7 @@ The *Support* column comes from each family's manifest `support:` block. Tiers a
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [cloud-providers](Service-Cloud-Providers) | Cloud LLM providers (OpenAI, Anthropic, OpenRouter) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | CLOUD_OPENAI_SOURCE, CLOUD_ANTHROPIC_SOURCE, CLOUD_OPENROUTER_SOURCE | disabled | enabled, disabled | litellm |
 | [litellm](Service-Litellm) | LiteLLM gateway (LLM router) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | LITELLM_SOURCE | container | container | supabase, redis |
+| [local-llm-attach](Service-Local-Llm-Attach) | Local LLM (attach to a host server) | experimental | all, gen-ai-eng | LOCAL_LLM_ATTACH_SOURCE | disabled | localhost, disabled | litellm, ollama |
 | [ollama](Service-Ollama) | Ollama (local LLM engine) | experimental | all, data-eng, gen-ai-creative, gen-ai-eng, gen-ai-rag, ml-eng, trading | LLM_PROVIDER_SOURCE | ollama-container-cpu | ollama-container-cpu, ollama-container-gpu, ollama-localhost, none | supabase, litellm |
 | [tei-reranker](Service-Tei-Reranker) | TEI Reranker (mxbai-rerank-base-v1) | experimental | all, gen-ai-rag, ml-eng | TEI_RERANKER_SOURCE | disabled | container-cpu, container-gpu, localhost, disabled | - |
 | [vllm-metal](Service-Vllm-Metal) | vLLM (Metal) — managed Apple-silicon LLM server | experimental | all, gen-ai-eng | VLLM_METAL_SOURCE | disabled | managed-localhost, disabled | litellm |
